@@ -1,16 +1,16 @@
 Tabel:
-- admin
+- admins
   - id : INT
   - nama : VARCHAR
   - username : VARCHAR
   - password : VARCHAR
-- user
+- users
   - id : INT
   - nama : VARCHAR
   - username : VARCHAR
   - password : VARCHAR
   - alamat : VARCHAR
-- product
+- products
   - id : INT
   - merk : VARCHAR
   - warna : VARCHAR
