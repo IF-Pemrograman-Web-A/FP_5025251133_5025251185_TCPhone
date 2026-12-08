@@ -1,15 +1,11 @@
 Tabel:
-- admins
-  - id : INT
-  - nama : VARCHAR
-  - username : VARCHAR
-  - password : VARCHAR
 - users
   - id : INT
   - nama : VARCHAR
   - username : VARCHAR
   - password : VARCHAR
   - alamat : VARCHAR
+  - role : enum(admin, pembeli)
 - products
   - id : INT
   - merk : VARCHAR
@@ -17,3 +13,5 @@ Tabel:
   - tipe : VARCHAR
   - spesifikasi : JSON
   - stok : INT
+ 
+- Transaksi
