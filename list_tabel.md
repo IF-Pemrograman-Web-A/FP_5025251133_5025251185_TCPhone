@@ -15,4 +15,5 @@ Tabel:
   - merk : VARCHAR
   - warna : VARCHAR
   - tipe : VARCHAR
-  - spesifikasi : JSON   
+  - spesifikasi : JSON
+  - stok : INT
