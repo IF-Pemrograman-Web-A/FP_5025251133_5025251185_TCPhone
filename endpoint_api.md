@@ -1,6 +1,6 @@
 List Endpoint API:
 | Method | Endpoint | Action |
-| :--- | :---: | ---: |
+| :--- | :--- | :--- |
 | GET | /products | Menampilkan list seluruh produk |
 | GET | /products/67 | Menampilkan list sebuah produk ber-id 67 |
 | POST | /product | Menambahkan sebuah produk baru |
