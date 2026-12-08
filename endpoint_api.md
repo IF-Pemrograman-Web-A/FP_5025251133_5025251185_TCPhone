@@ -6,4 +6,5 @@ List Endpoint API:
 | POST | admin/product | Menambahkan sebuah produk baru |
 | PUT | admin/product/67 | Mengedit informasi produk ber-id 67 |
 | DELETE | admin/product/67 | Menghapus produk ber-id 67 |
-| POST | /users | Menambahkan sebuah user baru |
+| POST | /users/register | Mendaftarkan pengguna baru |
+| POST | /users/login | Login pengguna |
