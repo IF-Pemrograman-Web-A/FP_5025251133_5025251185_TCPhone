@@ -10,7 +10,7 @@ Tabel:
   - username : VARCHAR
   - password : VARCHAR
   - alamat : VARCHAR
-- smartphone
+- product
   - id : INT
   - merk : VARCHAR
   - warna : VARCHAR
