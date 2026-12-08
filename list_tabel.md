@@ -1,0 +1,18 @@
+Tabel:
+- admin
+  - id : INT
+  - nama : VARCHAR
+  - username : VARCHAR
+  - password : VARCHAR
+- user
+  - id : INT
+  - nama : VARCHAR
+  - username : VARCHAR
+  - password : VARCHAR
+  - alamat : VARCHAR
+- smartphone
+  - id : INT
+  - merk : VARCHAR
+  - warna : VARCHAR
+  - tipe : VARCHAR
+  - spesifikasi : JSON   
