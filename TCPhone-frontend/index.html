@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Katalog Smartphone — TCPhone Official Store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="assets/js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- HEADER & NAVBAR -->
+  <header class="sticky top-0 z-40 bg-white border-b border-light-border">
+    <div class="max-w-7xl mx-auto px-6 sm:px-10 lg:px-12 pt-4 pb-3.5">
+      <!-- Top Row: Brand (Larger Font & Gap) | Centered Search | Dynamic Auth Area -->
+      <div class="flex items-center justify-between gap-6">
+        <!-- Brand Logo -->
+        <a href="index.html" class="flex items-center gap-4 shrink-0">
+          <span class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">TCPhone</span>
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-light-border">
+            <span class="material-symbols-outlined text-[16px] text-light-primary">verified</span>
+            Official Store
+          </span>
+        </a>
+
+        <!-- Centered Search Bar -->
+        <form action="index.html" method="GET" class="hidden md:flex flex-1 max-w-lg relative">
+          <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span>
+          <input
+            type="text"
+            name="q"
+            id="globalSearchInput"
+            placeholder="Cari merek atau tipe handphone..."
+            class="w-full pl-11 pr-4 py-2.5 text-sm bg-slate-100/90 border border-transparent focus:border-light-primary focus:bg-white rounded-full outline-none transition"
+          />
+        </form>
+
+        <!-- Auth Buttons / Profile (Dynamic via app.js) -->
+        <div id="headerAuthArea" class="shrink-0">
+          <div class="flex items-center gap-2.5">
+            <button type="button" onclick="openAuthModal('login')" class="px-4 py-2 rounded-xl border border-light-border bg-white text-sm font-semibold text-slate-800 hover:bg-slate-50 transition">
+              Masuk
+            </button>
+            <button type="button" onclick="openAuthModal('register')" class="px-4 py-2 rounded-xl bg-light-primary text-white text-sm font-semibold hover:bg-light-primary-hover shadow-sm transition">
+              Daftar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Centered Segmented Pill Navigation -->
+      <div class="flex justify-center mt-3.5">
+        <nav class="inline-flex items-center gap-1 p-1 rounded-full bg-slate-100/90 border border-slate-200/70">
+          <a href="index.html" class="px-5 py-1.5 rounded-full text-xs sm:text-sm transition bg-white text-slate-900 shadow-xs font-bold">
+            Katalog
+          </a>
+          <a href="keranjang.html" class="inline-flex items-center gap-1.5 px-5 py-1.5 rounded-full text-xs sm:text-sm transition text-slate-600 hover:text-slate-900 font-medium">
+            Keranjang
+            <span class="cart-badge hidden px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-rose-500 text-white">0</span>
+          </a>
+          <a href="riwayat_pemesanan.html" class="px-5 py-1.5 rounded-full text-xs sm:text-sm transition text-slate-600 hover:text-slate-900 font-medium">
+            Riwayat Pemesanan
+          </a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- HERO BANNER -->
+    <section class="rounded-3xl bg-gradient-to-r from-[#261B9C] to-[#3224B8] px-6 py-8 sm:px-10 sm:py-10 text-white shadow-sm mb-8">
+      <span class="inline-block px-3 py-1 rounded-lg bg-white/15 text-white text-xs font-semibold tracking-wide mb-4">
+        Garansi Resmi Indonesia
+      </span>
+      <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight max-w-xl">
+        Upgrade Smartphone<br />Resmi &amp; Terpercaya
+      </h1>
+      <p class="text-xs sm:text-sm text-indigo-100 mt-3 max-w-2xl leading-relaxed">
+        Temukan pilihan handphone terbaru dari Samsung, Apple, Xiaomi, Oppo, Vivo, dan Infinix dengan stok transparan.
+      </p>
+    </section>
+
+    <!-- Mobile Search -->
+    <div class="md:hidden mb-5 relative">
+      <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span>
+      <input type="text" id="mobileSearchInput" placeholder="Cari merek atau tipe handphone..." class="w-full pl-10 pr-4 py-2.5 text-sm bg-white border border-light-border rounded-xl outline-none focus:border-light-primary" />
+    </div>
+
+    <!-- MAIN CONTENT: SIDEBAR FILTER (LEFT) + CATALOG GRID (RIGHT) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <aside class="lg:col-span-3 bg-white rounded-2xl border border-light-border p-5 space-y-6">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-slate-900">Merk</h2>
+            <button type="button" id="resetFilterBtn" class="text-xs font-semibold text-light-primary hover:underline">Reset</button>
+          </div>
+          <div class="space-y-2.5 text-sm text-slate-700" id="brandRadioGroup">
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input type="radio" name="brandFilter" value="ALL" checked class="w-4 h-4" />
+              <span>Semua Merk</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input type="radio" name="brandFilter" value="Samsung" class="w-4 h-4" />
+              <span>Samsung</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input type="radio" name="brandFilter" value="Apple" class="w-4 h-4" />
+              <span>Apple</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input type="radio" name="brandFilter" value="Xiaomi" class="w-4 h-4" />
+              <span>Xiaomi</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input type="radio" name="brandFilter" value="Oppo" class="w-4 h-4" />
+              <span>Oppo</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input type="radio" name="brandFilter" value="Vivo" class="w-4 h-4" />
+              <span>Vivo</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input type="radio" name="brandFilter" value="Infinix" class="w-4 h-4" />
+              <span>Infinix</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100">
+          <label for="filterColor" class="block text-sm font-bold text-slate-900 mb-2.5">Warna</label>
+          <select id="filterColor" class="w-full px-3.5 py-2.5 text-sm bg-white border border-light-border rounded-xl text-slate-700 outline-none focus:border-light-primary">
+            <option value="ALL">Semua Warna</option>
+            <option value="Biru">Biru</option>
+            <option value="Hitam">Hitam</option>
+            <option value="Abu-abu">Abu-abu</option>
+            <option value="Silver">Silver</option>
+            <option value="Ungu">Ungu</option>
+            <option value="Hijau">Hijau</option>
+          </select>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100">
+          <label class="block text-sm font-bold text-slate-900 mb-2.5">Rentang Harga</label>
+          <div class="space-y-2.5">
+            <input type="number" id="minPriceInput" placeholder="Harga minimum (Rp)" class="w-full px-3.5 py-2.5 text-sm bg-white border border-light-border rounded-xl text-slate-700 outline-none focus:border-light-primary" />
+            <input type="number" id="maxPriceInput" placeholder="Harga maksimum (Rp)" class="w-full px-3.5 py-2.5 text-sm bg-white border border-light-border rounded-xl text-slate-700 outline-none focus:border-light-primary" />
+          </div>
+        </div>
+      </aside>
+
+      <div class="lg:col-span-9">
+        <div class="flex items-center justify-between gap-4 mb-5">
+          <p id="productCountText" class="text-sm font-medium text-slate-600">Menampilkan 12 produk</p>
+          <select id="sortSelect" class="px-4 py-2 text-sm font-medium bg-white border border-light-border rounded-xl text-slate-800 outline-none focus:border-light-primary min-w-[170px]">
+            <option value="newest">Terbaru</option>
+            <option value="cheapest">Harga: Termurah</option>
+            <option value="expensive">Harga: Termahal</option>
+            <option value="name_asc">Nama: A - Z</option>
+          </select>
+        </div>
+
+        <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+
+        <div id="emptyState" class="hidden text-center py-16 bg-white rounded-2xl border border-light-border">
+          <span class="material-symbols-outlined text-5xl text-slate-300">search_off</span>
+          <h3 class="text-lg font-bold text-slate-800 mt-3">Produk tidak ditemukan</h3>
+          <p class="text-sm text-slate-500 mt-1">Coba ubah filter merk, warna, atau rentang harga.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-white border-t border-light-border mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+      <p>&copy; 2026 <strong class="text-slate-800">TCPhone Official Store</strong>. Seluruh hak cipta dilindungi.</p>
+      <p>Garansi Resmi Indonesia &bull; Pengiriman Aman Diasuransikan</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/app.js"></script>
+  <script>
+    function renderCatalog() {
+      const grid = document.getElementById('productGrid');
+      const emptyState = document.getElementById('emptyState');
+      const countText = document.getElementById('productCountText');
+
+      const selectedBrand = document.querySelector('input[name="brandFilter"]:checked')?.value || 'ALL';
+      const selectedColor = document.getElementById('filterColor').value;
+      const minPrice = parseInt(document.getElementById('minPriceInput').value) || 0;
+      const maxPrice = parseInt(document.getElementById('maxPriceInput').value) || Infinity;
+      const sortBy = document.getElementById('sortSelect').value;
+      const query = (document.getElementById('globalSearchInput')?.value || document.getElementById('mobileSearchInput')?.value || '').toLowerCase().trim();
+
+      const allProducts = Store.getProducts();
+      let filtered = allProducts.filter(p => {
+        const matchBrand = selectedBrand === 'ALL' || p.brand.toLowerCase() === selectedBrand.toLowerCase();
+        const matchColor = selectedColor === 'ALL' || p.color.toLowerCase() === selectedColor.toLowerCase();
+        const matchPrice = p.price >= minPrice && p.price <= maxPrice;
+        const matchQuery = !query || p.name.toLowerCase().includes(query) || p.brand.toLowerCase().includes(query) || p.color.toLowerCase().includes(query);
+        return matchBrand && matchColor && matchPrice && matchQuery;
+      });
+
+      if (sortBy === 'cheapest') filtered.sort((a, b) => a.price - b.price);
+      else if (sortBy === 'expensive') filtered.sort((a, b) => b.price - a.price);
+      else if (sortBy === 'name_asc') filtered.sort((a, b) => a.name.localeCompare(b.name));
+
+      countText.textContent = `Menampilkan ${filtered.length} produk`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered.map(p => `
+        <div class="bg-white rounded-2xl border border-light-border overflow-hidden hover:shadow-md hover:border-slate-300 transition flex flex-col">
+          <a href="detail_produk.html?id=${p.id}" class="block relative bg-gradient-to-b from-slate-200/70 to-slate-100/80 aspect-square p-6 flex items-center justify-center group overflow-hidden">
+            ${p.lowStock ? '<span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-50 text-rose-800 border border-rose-200/70">Stok menipis</span>' : ''}
+            <img src="${p.img}" alt="${p.name}" class="w-4/5 h-4/5 object-contain group-hover:scale-105 transition duration-300 rounded-xl" />
+          </a>
+          <div class="p-4 flex-1 flex flex-col">
+            <p class="text-xs font-medium text-slate-500">${p.brand} &bull; ${p.color}</p>
+            <a href="detail_produk.html?id=${p.id}" class="text-base font-bold text-slate-900 hover:text-light-primary transition mt-1">${p.name}</a>
+            <p class="text-xs text-slate-400 mt-0.5">${p.spec}</p>
+            <div class="mt-auto pt-3.5 flex items-center justify-between gap-2">
+              <span class="font-mono text-sm font-bold text-slate-900">${formatRupiah(p.price)}</span>
+              <button type="button" onclick="Store.addToCart(${p.id})" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-50 text-light-primary hover:bg-light-primary hover:text-white text-xs font-bold transition">
+                <span class="material-symbols-outlined text-[16px]">add_shopping_cart</span>
+                + Keranjang
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const qParam = urlParams.get('q');
+      if (qParam && document.getElementById('globalSearchInput')) {
+        document.getElementById('globalSearchInput').value = qParam;
+      }
+
+      document.querySelectorAll('input[name="brandFilter"]').forEach(r => r.addEventListener('change', renderCatalog));
+      document.getElementById('filterColor').addEventListener('change', renderCatalog);
+      document.getElementById('minPriceInput').addEventListener('input', renderCatalog);
+      document.getElementById('maxPriceInput').addEventListener('input', renderCatalog);
+      document.getElementById('sortSelect').addEventListener('change', renderCatalog);
+      document.getElementById('globalSearchInput')?.addEventListener('input', renderCatalog);
+      document.getElementById('mobileSearchInput')?.addEventListener('input', renderCatalog);
+
+      document.getElementById('resetFilterBtn').addEventListener('click', () => {
+        document.querySelector('input[name="brandFilter"][value="ALL"]').checked = true;
+        document.getElementById('filterColor').value = 'ALL';
+        document.getElementById('minPriceInput').value = '';
+        document.getElementById('maxPriceInput').value = '';
+        document.getElementById('sortSelect').value = 'newest';
+        if (document.getElementById('globalSearchInput')) document.getElementById('globalSearchInput').value = '';
+        if (document.getElementById('mobileSearchInput')) document.getElementById('mobileSearchInput').value = '';
+        renderCatalog();
+      });
+
+      renderCatalog();
+    });
+  </script>
+</body>
+</html>

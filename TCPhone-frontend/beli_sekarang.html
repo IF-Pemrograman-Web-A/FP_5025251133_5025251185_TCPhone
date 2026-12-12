@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beli Sekarang — TCPhone Official Store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="assets/js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- HEADER & NAVBAR -->
+  <header class="sticky top-0 z-40 bg-white border-b border-light-border">
+    <div class="max-w-7xl mx-auto px-6 sm:px-10 lg:px-12 pt-4 pb-3.5">
+      <!-- Top Row: Brand (Larger Font & Gap) | Centered Search | Dynamic Auth Area -->
+      <div class="flex items-center justify-between gap-6">
+        <!-- Brand Logo -->
+        <a href="index.html" class="flex items-center gap-4 shrink-0">
+          <span class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">TCPhone</span>
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-light-border">
+            <span class="material-symbols-outlined text-[16px] text-light-primary">verified</span>
+            Official Store
+          </span>
+        </a>
+
+        <!-- Centered Search Bar -->
+        <form action="index.html" method="GET" class="hidden md:flex flex-1 max-w-lg relative">
+          <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span>
+          <input
+            type="text"
+            name="q"
+            id="globalSearchInput"
+            placeholder="Cari merek atau tipe handphone..."
+            class="w-full pl-11 pr-4 py-2.5 text-sm bg-slate-100/90 border border-transparent focus:border-light-primary focus:bg-white rounded-full outline-none transition"
+          />
+        </form>
+
+        <!-- Auth Buttons / Profile (Dynamic via app.js) -->
+        <div id="headerAuthArea" class="shrink-0">
+          <div class="flex items-center gap-2.5">
+            <button type="button" onclick="openAuthModal('login')" class="px-4 py-2 rounded-xl border border-light-border bg-white text-sm font-semibold text-slate-800 hover:bg-slate-50 transition">
+              Masuk
+            </button>
+            <button type="button" onclick="openAuthModal('register')" class="px-4 py-2 rounded-xl bg-light-primary text-white text-sm font-semibold hover:bg-light-primary-hover shadow-sm transition">
+              Daftar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Centered Segmented Pill Navigation -->
+      <div class="flex justify-center mt-3.5">
+        <nav class="inline-flex items-center gap-1 p-1 rounded-full bg-slate-100/90 border border-slate-200/70">
+          <a href="index.html" class="px-5 py-1.5 rounded-full text-xs sm:text-sm transition text-slate-600 hover:text-slate-900 font-medium">
+            Katalog
+          </a>
+          <a href="keranjang.html" class="inline-flex items-center gap-1.5 px-5 py-1.5 rounded-full text-xs sm:text-sm transition text-slate-600 hover:text-slate-900 font-medium">
+            Keranjang
+            <span class="cart-badge hidden px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-rose-500 text-white">0</span>
+          </a>
+          <a href="riwayat_pemesanan.html" class="px-5 py-1.5 rounded-full text-xs sm:text-sm transition text-slate-600 hover:text-slate-900 font-medium">
+            Riwayat Pemesanan
+          </a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <a href="detail_produk.html" id="backToDetail" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-light-primary mb-4 transition">
+      <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+      Kembali ke Detail Produk
+    </a>
+    <h1 class="text-2xl font-extrabold text-slate-900 mb-6">Beli Sekarang</h1>
+
+    <form id="directCheckoutForm" action="riwayat_pemesanan.html" method="POST" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-7 space-y-6">
+        <div class="bg-white rounded-2xl border border-light-border p-6">
+          <h2 class="text-base font-bold text-slate-900 mb-4">Produk yang Dibeli</h2>
+          <div class="flex items-center gap-4">
+            <img id="buyImg" src="" alt="Produk" class="w-20 h-20 object-contain bg-slate-100 rounded-xl p-2" />
+            <div class="flex-1">
+              <span id="buyBrand" class="text-xs font-semibold text-slate-500"></span>
+              <h3 id="buyName" class="text-base font-bold text-slate-900"></h3>
+              <p id="buyVariant" class="text-xs text-slate-500 mt-0.5"></p>
+              <div class="flex items-center justify-between mt-2">
+                <span id="buyQty" class="text-xs font-semibold text-slate-600"></span>
+                <span id="buyUnitPrice" class="font-mono text-sm font-bold text-slate-900"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-light-border p-6 space-y-4">
+          <h2 class="text-base font-bold text-slate-900">Alamat Pengiriman</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Penerima</label>
+              <input type="text" name="receiver_name" id="receiverName" required class="w-full px-3.5 py-2.5 text-sm border border-light-border rounded-xl outline-none focus:border-light-primary" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor Telepon</label>
+              <input type="tel" name="receiver_phone" id="receiverPhone" required class="w-full px-3.5 py-2.5 text-sm border border-light-border rounded-xl outline-none focus:border-light-primary" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat Lengkap</label>
+            <textarea name="shipping_address" id="shippingAddress" rows="3" required class="w-full px-3.5 py-2.5 text-sm border border-light-border rounded-xl outline-none focus:border-light-primary"></textarea>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-light-border p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-2">Kurir Pengiriman</label>
+            <select name="courier" id="courierSelect" class="w-full px-3.5 py-2.5 text-sm font-medium border border-light-border rounded-xl outline-none focus:border-light-primary">
+              <option value="25000" data-name="JNE REG">JNE REG (Rp 25.000)</option>
+              <option value="30000" data-name="J&T Express">J&T Express (Rp 30.000)</option>
+              <option value="45000" data-name="Sicepat BEST">Sicepat BEST (Rp 45.000)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-2">Metode Pembayaran</label>
+            <select name="payment_method" id="paymentSelect" class="w-full px-3.5 py-2.5 text-sm font-medium border border-light-border rounded-xl outline-none focus:border-light-primary">
+              <option value="Virtual Account BCA">Virtual Account BCA</option>
+              <option value="Virtual Account Mandiri">Virtual Account Mandiri</option>
+              <option value="QRIS">QRIS Instant</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-light-border p-6 sticky top-28">
+        <h2 class="text-lg font-bold text-slate-900 pb-4 border-b border-light-border">Ringkasan Pembayaran</h2>
+        <div class="space-y-3 py-4 text-sm">
+          <div class="flex justify-between text-slate-600">
+            <span>Subtotal Produk</span>
+            <span id="sumSubtotal" class="font-mono font-semibold text-slate-900"></span>
+          </div>
+          <div class="flex justify-between text-slate-600">
+            <span>Ongkos Kirim</span>
+            <span id="sumShipping" class="font-mono font-semibold text-slate-900"></span>
+          </div>
+        </div>
+        <div class="pt-4 border-t border-light-border flex items-center justify-between">
+          <span class="text-base font-bold text-slate-900">Total Tagihan</span>
+          <span id="sumTotal" class="font-mono text-xl font-extrabold text-light-primary"></span>
+        </div>
+        <button type="submit" class="mt-6 w-full py-3.5 px-5 rounded-xl bg-light-primary text-white font-bold text-sm hover:bg-light-primary-hover shadow-sm transition">
+          Bayar &amp; Buat Pesanan
+        </button>
+      </div>
+    </form>
+  </main>
+
+  <footer class="bg-white border-t border-light-border mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+      <p>&copy; 2026 <strong class="text-slate-800">TCPhone Official Store</strong>. Seluruh hak cipta dilindungi.</p>
+      <p>Garansi Resmi Indonesia &bull; Pengiriman Aman Diasuransikan</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/app.js"></script>
+  <script>
+  if (!Store.getProfile().isLoggedIn) {
+    alert('Silakan login terlebih dahulu untuk mengakses halaman ini.');
+    window.location.href = 'index.html';
+  }
+</script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const id = parseInt(params.get('id')) || 1;
+      const qty = parseInt(params.get('qty')) || 1;
+      const allProducts = Store.getProducts();
+      const product = allProducts.find(p => p.id === id) || allProducts[0];
+      const storage = params.get('storage') || product.storage[0];
+      const color = params.get('color') || product.colors[0];
+
+      document.getElementById('backToDetail').href = `detail_produk.html?id=${product.id}`;
+      document.getElementById('buyImg').src = product.img;
+      document.getElementById('buyBrand').textContent = `${product.brand} • ${color}`;
+      document.getElementById('buyName').textContent = product.name;
+      document.getElementById('buyVariant').textContent = `Kapasitas: ${storage}`;
+      document.getElementById('buyQty').textContent = `Jumlah: ${qty} unit`;
+      document.getElementById('buyUnitPrice').textContent = formatRupiah(product.price);
+
+      const profile = Store.getProfile();
+      document.getElementById('receiverName').value = profile.name;
+      document.getElementById('receiverPhone').value = profile.phone;
+      document.getElementById('shippingAddress').value = profile.address;
+
+      const subtotal = product.price * qty;
+      const courierSelect = document.getElementById('courierSelect');
+
+      function updateTotal() {
+        const shipping = parseInt(courierSelect.value);
+        document.getElementById('sumSubtotal').textContent = formatRupiah(subtotal);
+        document.getElementById('sumShipping').textContent = formatRupiah(shipping);
+        document.getElementById('sumTotal').textContent = formatRupiah(subtotal + shipping);
+      }
+
+      courierSelect.addEventListener('change', updateTotal);
+      updateTotal();
+
+      document.getElementById('directCheckoutForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const shipping = parseInt(courierSelect.value);
+        const courierName = courierSelect.options[courierSelect.selectedIndex].dataset.name;
+        const paymentName = document.getElementById('paymentSelect').value;
+
+        Store.addOrder({
+          orderId: 'TCP-' + Date.now().toString().slice(-8),
+          date: '11 Des 2026',
+          status: 'Diproses',
+          items: [{ productId: product.id, qty, storage, color, price: product.price }],
+          total: subtotal + shipping,
+          courier: courierName,
+          payment: paymentName
+        });
+
+        window.location.href = 'riwayat_pemesanan.html?success=1';
+      });
+    });
+  </script>
+</body>
+</html>

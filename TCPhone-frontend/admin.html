@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Admin — TCPhone Official Store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="assets/js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body class="min-h-screen flex flex-col bg-light-background">
+  <!-- UNIFIED HEADER & NAVBAR (Admin Right Action) -->
+  <header class="sticky top-0 z-40 bg-white border-b border-light-border">
+    <div class="max-w-7xl mx-auto px-6 sm:px-10 lg:px-12 pt-4 pb-3.5">
+      <!-- Top Row: Brand | Centered Search | Admin Controls -->
+      <div class="flex items-center justify-between gap-6">
+        <!-- Brand Logo -->
+        <a href="index.html" class="flex items-center gap-4 shrink-0">
+          <span class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">TCPhone</span>
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-light-border">
+            <span class="material-symbols-outlined text-[16px] text-light-primary">verified</span>
+            Official Store
+          </span>
+        </a>
+
+        <!-- Centered Search Bar -->
+        <form action="index.html" method="GET" class="hidden md:flex flex-1 max-w-lg relative">
+          <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span>
+          <input
+            type="text"
+            name="q"
+            placeholder="Cari merek atau tipe handphone..."
+            class="w-full pl-11 pr-4 py-2.5 text-sm bg-slate-100/90 border border-transparent focus:border-light-primary focus:bg-white rounded-full outline-none transition"
+          />
+        </form>
+
+        <!-- Right Corner: Admin Badge & Logout -->
+        <div class="flex items-center gap-2.5 shrink-0">
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-50 text-light-primary border border-indigo-200 text-xs sm:text-sm font-bold">
+            <span class="material-symbols-outlined text-[18px]">admin_panel_settings</span>
+            Admin
+          </span>
+          <button type="button" id="adminLogoutBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-50 text-rose-600 border border-rose-200/70 text-xs sm:text-sm font-bold hover:bg-rose-100 transition">
+            <span class="material-symbols-outlined text-[18px]">logout</span>
+            Keluar
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Centered Segmented Pill Navigation -->
+      <div class="flex justify-center mt-3.5">
+        <nav class="inline-flex items-center gap-1 p-1 rounded-full bg-slate-100/90 border border-slate-200/70">
+          <a href="index.html" class="px-5 py-1.5 rounded-full text-xs sm:text-sm transition text-slate-600 hover:text-slate-900 font-medium">
+            Katalog
+          </a>
+          <a href="keranjang.html" class="inline-flex items-center gap-1.5 px-5 py-1.5 rounded-full text-xs sm:text-sm transition text-slate-600 hover:text-slate-900 font-medium">
+            Keranjang
+            <span class="cart-badge hidden px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-rose-500 text-white">0</span>
+          </a>
+          <a href="riwayat_pemesanan.html" class="px-5 py-1.5 rounded-full text-xs sm:text-sm transition text-slate-600 hover:text-slate-900 font-medium">
+            Riwayat Pemesanan
+          </a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <!-- STATISTIK RINGKAS -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl border border-light-border p-5">
+        <p class="text-xs font-semibold text-slate-500">Total Produk HP</p>
+        <p id="statTotalProducts" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-light-border p-5">
+        <p class="text-xs font-semibold text-slate-500">Stok Menipis (&le; 5)</p>
+        <p id="statLowStock" class="text-2xl font-extrabold text-rose-600 mt-1">0</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-light-border p-5">
+        <p class="text-xs font-semibold text-slate-500">Total Pesanan Masuk</p>
+        <p id="statTotalOrders" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-light-border p-5">
+        <p class="text-xs font-semibold text-slate-500">Total Pendapatan</p>
+        <p id="statRevenue" class="font-mono text-xl font-extrabold text-light-primary mt-1">Rp 0</p>
+      </div>
+    </section>
+
+    <!-- TAB SWITCHER -->
+    <div class="flex items-center justify-between flex-wrap gap-4">
+      <div class="inline-flex p-1 rounded-xl bg-white border border-light-border">
+        <button type="button" id="tabProductsBtn" class="px-5 py-2 rounded-lg text-sm font-bold bg-light-primary text-white transition">
+          Kelola Produk &amp; Stok
+        </button>
+        <button type="button" id="tabOrdersBtn" class="px-5 py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+          Kelola Pesanan Pelanggan
+        </button>
+      </div>
+
+      <button type="button" id="openAddProductBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-light-primary text-white text-sm font-bold hover:bg-light-primary-hover shadow-sm transition">
+        <span class="material-symbols-outlined text-[20px]">add</span>
+        Tambah Produk Baru
+      </button>
+    </div>
+
+    <!-- PANEL 1: TABEL KELOLA PRODUK -->
+    <section id="panelProducts" class="bg-white rounded-2xl border border-light-border overflow-hidden">
+      <div class="p-5 border-b border-light-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <h2 class="text-lg font-extrabold text-slate-900">Daftar Katalog Handphone</h2>
+        <div class="flex items-center gap-2">
+          <input type="text" id="adminSearchProduct" placeholder="Cari nama / merk HP..." class="px-3.5 py-2 text-sm border border-light-border rounded-xl outline-none focus:border-light-primary" />
+          <button type="button" id="resetDefaultProductsBtn" class="px-3 py-2 text-xs font-semibold text-slate-600 border border-light-border rounded-xl hover:bg-slate-50">
+            Reset Default
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-light-border text-xs font-bold uppercase text-slate-500">
+              <th class="py-3.5 px-5">Produk</th>
+              <th class="py-3.5 px-4">Merk &amp; Warna</th>
+              <th class="py-3.5 px-4">Harga</th>
+              <th class="py-3.5 px-4">Stok</th>
+              <th class="py-3.5 px-5 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="adminProductsTable" class="divide-y divide-slate-100 text-sm"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PANEL 2: TABEL KELOLA PESANAN -->
+    <section id="panelOrders" class="hidden bg-white rounded-2xl border border-light-border overflow-hidden">
+      <div class="p-5 border-b border-light-border">
+        <h2 class="text-lg font-extrabold text-slate-900">Daftar Transaksi &amp; Pengiriman</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Ubah status pesanan pelanggan secara langsung (otomatis tersinkron dengan halaman Riwayat Pemesanan user)</p>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-light-border text-xs font-bold uppercase text-slate-500">
+              <th class="py-3.5 px-5">ID Pesanan &amp; Tanggal</th>
+              <th class="py-3.5 px-4">Pembeli</th>
+              <th class="py-3.5 px-4">Item Dibeli</th>
+              <th class="py-3.5 px-4">Total</th>
+              <th class="py-3.5 px-5">Status Pesanan</th>
+            </tr>
+          </thead>
+          <tbody id="adminOrdersTable" class="divide-y divide-slate-100 text-sm"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL TAMBAH / EDIT PRODUK -->
+  <div id="productModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-light-border relative max-h-[90vh] overflow-y-auto">
+      <button type="button" id="closeProductModal" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+      <h3 id="productModalTitle" class="text-xl font-extrabold text-slate-900">Tambah Produk HP</h3>
+      <form id="adminProductForm" class="mt-5 space-y-4">
+        <input type="hidden" id="editProductId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Merk</label>
+            <select id="prodBrandInput" required class="w-full px-3.5 py-2.5 text-sm border border-light-border rounded-xl outline-none focus:border-light-primary">
+              <option value="Samsung">Samsung</option>
+              <option value="Apple">Apple</option>
+              <option value="Xiaomi">Xiaomi</option>
+              <option value="Oppo">Oppo</option>
+              <option value="Vivo">Vivo</option>
+              <option value="Infinix">Infinix</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Warna Utama</label>
+            <select id="prodColorInput" required class="w-full px-3.5 py-2.5 text-sm border border-light-border rounded-xl outline-none focus:border-light-primary">
+              <option value="Biru">Biru</option>
+              <option value="Hitam">Hitam</option>
+              <option value="Abu-abu">Abu-abu</option>
+              <option value="Silver">Silver</option>
+              <option value="Ungu">Ungu</option>
+              <option value="Hijau">Hijau</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama / Tipe Handphone</label>
+          <input type="text" id="prodNameInput" required placeholder="Contoh: Galaxy S25 Ultra" class="w-full px-3.5 py-2.5 text-sm border border-light-border rounded-xl outline-none focus:border-light-primary" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Spesifikasi Singkat</label>
+            <input type="text" id="prodSpecInput" required placeholder="Contoh: 12GB / 256GB" class="w-full px-3.5 py-2.5 text-sm border border-light-border rounded-xl outline-none focus:border-light-primary" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Varian Penyimpanan (pisahkan koma)</label>
+            <input type="text" id="prodStorageInput" required value="128GB, 256GB, 512GB" class="w-full px-3.5 py-2.5 text-sm border border-light-border rounded-xl outline-none focus:border-light-primary" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Harga (Rp)</label>
+            <input type="number" id="prodPriceInput" required min="100000" placeholder="7999000" class="w-full px-3.5 py-2.5 text-sm border border-light-border rounded-xl outline-none focus:border-light-primary" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Jumlah Stok</label>
+            <input type="number" id="prodStockInput" required min="0" placeholder="10" class="w-full px-3.5 py-2.5 text-sm border border-light-border rounded-xl outline-none focus:border-light-primary" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">URL Gambar Produk</label>
+          <input type="text" id="prodImgInput" placeholder="https://... atau assets/img/hp.png" class="w-full px-3.5 py-2.5 text-sm border border-light-border rounded-xl outline-none focus:border-light-primary" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Deskripsi Produk</label>
+          <textarea id="prodDescInput" rows="2" required placeholder="Deskripsi singkat fitur utama..." class="w-full px-3.5 py-2.5 text-sm border border-light-border rounded-xl outline-none focus:border-light-primary"></textarea>
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" id="cancelProductModal" class="px-4 py-2.5 rounded-xl border border-light-border text-sm font-semibold text-slate-700 hover:bg-slate-50">
+            Batal
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-light-primary text-white text-sm font-bold hover:bg-light-primary-hover">
+            Simpan Produk
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="assets/js/app.js"></script>
+  <script>
+    // Proteksi halaman: hanya boleh diakses jika sudah login sebagai admin
+    (function checkAdminAccess() {
+      const profile = Store.getProfile();
+      const isAdmin = profile.isLoggedIn && (profile.role === 'admin' || profile.email === 'admin@tcphone.com');
+      if (!isAdmin) {
+        alert('Akses ditolak! Silakan login menggunakan akun Admin terlebih dahulu.');
+        window.location.href = 'index.html';
+      }
+    })();
+
+    function refreshStats() {
+      const products = Store.getProducts();
+      const orders = Store.getOrders();
+      document.getElementById('statTotalProducts').textContent = products.length;
+      document.getElementById('statLowStock').textContent = products.filter(p => p.stock <= 5).length;
+      document.getElementById('statTotalOrders').textContent = orders.length;
+      const rev = orders.reduce((s, o) => s + Number(o.total || 0), 0);
+      document.getElementById('statRevenue').textContent = formatRupiah(rev);
+    }
+
+    function renderAdminProducts() {
+      const q = document.getElementById('adminSearchProduct').value.toLowerCase().trim();
+      const products = Store.getProducts().filter(p =>
+        !q || p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q)
+      );
+      const tbody = document.getElementById('adminProductsTable');
+
+      tbody.innerHTML = products.map(p => `
+        <tr class="hover:bg-slate-50/70 transition">
+          <td class="py-3.5 px-5">
+            <div class="flex items-center gap-3">
+              <img src="${p.img}" alt="${p.name}" class="w-11 h-11 rounded-xl object-contain bg-slate-100 p-1" />
+              <div>
+                <p class="font-bold text-slate-900">${p.name}</p>
+                <p class="text-xs text-slate-400">${p.spec}</p>
+              </div>
+            </div>
+          </td>
+          <td class="py-3.5 px-4 text-slate-600">${p.brand} &bull; ${p.color}</td>
+          <td class="py-3.5 px-4 font-mono font-bold text-slate-900">${formatRupiah(p.price)}</td>
+          <td class="py-3.5 px-4">
+            <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${p.stock <= 5 ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}">
+              ${p.stock} unit
+            </span>
+          </td>
+          <td class="py-3.5 px-5 text-right space-x-2">
+            <button type="button" onclick="openEditProduct(${p.id})" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-light-primary hover:bg-light-primary hover:text-white text-xs font-bold transition">
+              Edit
+            </button>
+            <button type="button" onclick="deleteProduct(${p.id})" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white text-xs font-bold transition">
+              Hapus
+            </button>
+          </td>
+        </tr>
+      `).join('');
+      refreshStats();
+    }
+
+    function renderAdminOrders() {
+      const orders = Store.getOrders();
+      const products = Store.getProducts();
+      const tbody = document.getElementById('adminOrdersTable');
+
+      tbody.innerHTML = orders.map((o, idx) => {
+        const itemsText = o.items.map(it => {
+          const prod = products.find(p => p.id === it.productId);
+          return `${prod ? prod.name : 'Produk #' + it.productId} (${it.storage}, ${it.qty}x)`;
+        }).join('<br>');
+
+        return `
+          <tr class="hover:bg-slate-50/70 transition">
+            <td class="py-3.5 px-5">
+              <p class="font-mono font-bold text-slate-900 text-xs">${o.orderId}</p>
+              <p class="text-xs text-slate-400">${o.date}</p>
+            </td>
+            <td class="py-3.5 px-4 font-semibold text-slate-800">${o.customerName || 'Budi Santoso'}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-600">${itemsText}</td>
+            <td class="py-3.5 px-4 font-mono font-bold text-light-primary">${formatRupiah(o.total)}</td>
+            <td class="py-3.5 px-5">
+              <select onchange="updateOrderStatus(${idx}, this.value)" class="px-3 py-1.5 rounded-xl border border-light-border text-xs font-bold bg-white text-slate-800 outline-none focus:border-light-primary">
+                <option value="Diproses" ${o.status === 'Diproses' ? 'selected' : ''}>Diproses</option>
+                <option value="Dikirim" ${o.status === 'Dikirim' ? 'selected' : ''}>Dikirim</option>
+                <option value="Selesai" ${o.status === 'Selesai' ? 'selected' : ''}>Selesai</option>
+              </select>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      refreshStats();
+    }
+
+    function updateOrderStatus(idx, newStatus) {
+      const orders = Store.getOrders();
+      orders[idx].status = newStatus;
+      Store.saveOrders(orders);
+      showToast(`Status pesanan ${orders[idx].orderId} diubah menjadi "${newStatus}"`);
+    }
+
+    function openEditProduct(id) {
+      const p = Store.getProducts().find(item => item.id === id);
+      if (!p) return;
+      document.getElementById('productModalTitle').textContent = 'Edit Produk HP';
+      document.getElementById('editProductId').value = p.id;
+      document.getElementById('prodBrandInput').value = p.brand;
+      document.getElementById('prodColorInput').value = p.color;
+      document.getElementById('prodNameInput').value = p.name;
+      document.getElementById('prodSpecInput').value = p.spec;
+      document.getElementById('prodStorageInput').value = p.storage.join(', ');
+      document.getElementById('prodPriceInput').value = p.price;
+      document.getElementById('prodStockInput').value = p.stock;
+      document.getElementById('prodImgInput').value = p.img;
+      document.getElementById('prodDescInput').value = p.desc;
+      document.getElementById('productModal').classList.remove('hidden');
+    }
+
+    function deleteProduct(id) {
+      if (!confirm('Hapus produk ini dari katalog?')) return;
+      const updated = Store.getProducts().filter(p => p.id !== id);
+      Store.saveProducts(updated);
+      renderAdminProducts();
+      showToast('Produk berhasil dihapus');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const tabProd = document.getElementById('tabProductsBtn');
+      const tabOrd = document.getElementById('tabOrdersBtn');
+      const panelProd = document.getElementById('panelProducts');
+      const panelOrd = document.getElementById('panelOrders');
+      const addBtn = document.getElementById('openAddProductBtn');
+
+      tabProd.addEventListener('click', () => {
+        tabProd.classList.add('bg-light-primary', 'text-white');
+        tabProd.classList.remove('text-slate-600');
+        tabOrd.classList.remove('bg-light-primary', 'text-white');
+        tabOrd.classList.add('text-slate-600');
+        panelProd.classList.remove('hidden');
+        panelOrd.classList.add('hidden');
+        addBtn.classList.remove('hidden');
+      });
+
+      tabOrd.addEventListener('click', () => {
+        tabOrd.classList.add('bg-light-primary', 'text-white');
+        tabOrd.classList.remove('text-slate-600');
+        tabProd.classList.remove('bg-light-primary', 'text-white');
+        tabProd.classList.add('text-slate-600');
+        panelOrd.classList.remove('hidden');
+        panelProd.classList.add('hidden');
+        addBtn.classList.add('hidden');
+        renderAdminOrders();
+      });
+
+      const modal = document.getElementById('productModal');
+      addBtn.addEventListener('click', () => {
+        document.getElementById('productModalTitle').textContent = 'Tambah Produk HP Baru';
+        document.getElementById('adminProductForm').reset();
+        document.getElementById('editProductId').value = '';
+        modal.classList.remove('hidden');
+      });
+
+      document.getElementById('closeProductModal').addEventListener('click', () => modal.classList.add('hidden'));
+      document.getElementById('cancelProductModal').addEventListener('click', () => modal.classList.add('hidden'));
+
+      document.getElementById('adminProductForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const products = Store.getProducts();
+        const editId = parseInt(document.getElementById('editProductId').value);
+        const name = document.getElementById('prodNameInput').value.trim();
+        const brand = document.getElementById('prodBrandInput').value;
+        const color = document.getElementById('prodColorInput').value;
+        const spec = document.getElementById('prodSpecInput').value.trim();
+        const storageArr = document.getElementById('prodStorageInput').value.split(',').map(s => s.trim()).filter(Boolean);
+        const price = parseInt(document.getElementById('prodPriceInput').value);
+        const stock = parseInt(document.getElementById('prodStockInput').value);
+        const img = document.getElementById('prodImgInput').value.trim() || `https://placehold.co/400x400/E2E8F0/1E293B?text=${encodeURIComponent(name)}`;
+        const desc = document.getElementById('prodDescInput').value.trim();
+
+        if (editId) {
+          const idx = products.findIndex(p => p.id === editId);
+          if (idx !== -1) {
+            products[idx] = { ...products[idx], name, brand, color, spec, storage: storageArr, price, stock, img, desc };
+          }
+          showToast('Data produk berhasil diperbarui!');
+        } else {
+          const nextId = products.length ? Math.max(...products.map(p => p.id)) + 1 : 1;
+          products.unshift({
+            id: nextId,
+            brand,
+            name,
+            color,
+            spec,
+            storage: storageArr.length ? storageArr : ['256GB'],
+            colors: [color, 'Hitam'],
+            price,
+            stock,
+            isNew: true,
+            img,
+            desc
+          });
+          showToast('Produk baru ditambahkan ke katalog!');
+        }
+
+        Store.saveProducts(products);
+        modal.classList.add('hidden');
+        renderAdminProducts();
+      });
+
+      document.getElementById('adminSearchProduct').addEventListener('input', renderAdminProducts);
+
+      document.getElementById('resetDefaultProductsBtn').addEventListener('click', () => {
+        if (!confirm('Kembalikan daftar produk ke 12 data awal?')) return;
+        Store.saveProducts(DEFAULT_PRODUCTS);
+        renderAdminProducts();
+        showToast('Katalog dikembalikan ke data awal');
+      });
+
+      document.getElementById('adminLogoutBtn').addEventListener('click', () => {
+        const p = Store.getProfile();
+        p.isLoggedIn = false;
+        p.role = 'customer';
+        Store.saveProfile(p);
+        window.location.href = 'index.html';
+      });
+
+      renderAdminProducts();
+      renderAdminOrders();
+    });
+  </script>
+</body>
+</html>
