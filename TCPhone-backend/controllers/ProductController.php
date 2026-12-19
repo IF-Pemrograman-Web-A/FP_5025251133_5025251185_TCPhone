@@ -2,6 +2,9 @@
 
 class ProductController
 {
+    private const TEXT_SPEC_KEYS = ['desc', 'layar', 'chipset', 'kamera', 'baterai'];
+    private const LIST_SPEC_KEYS = ['storage', 'colors'];
+
     private PDO $db;
 
     public function __construct(PDO $db)
@@ -14,35 +17,53 @@ class ProductController
         $conditions = [];
         $params = [];
 
+        if (isset($_GET['category_id']) && $_GET['category_id'] !== '' && $_GET['category_id'] !== 'ALL') {
+            $catParam = trim((string)$_GET['category_id']);
+            if ($catParam === 'none') {
+                $conditions[] = 'p.category_id IS NULL';
+            } elseif (ctype_digit($catParam) && (int)$catParam > 0) {
+                $conditions[] = 'p.category_id = ?';
+                $params[] = (int)$catParam;
+            }
+        }
+        if (!empty($_GET['category']) && $_GET['category'] !== 'ALL') {
+            $conditions[] = 'c.slug = ?';
+            $params[] = trim((string)$_GET['category']);
+        }
         if (!empty($_GET['merk']) && $_GET['merk'] !== 'ALL') {
-            $conditions[] = 'merk = ?';
+            $conditions[] = 'p.merk = ?';
             $params[] = trim((string)$_GET['merk']);
         }
         if (!empty($_GET['warna']) && $_GET['warna'] !== 'ALL') {
-            $conditions[] = 'warna = ?';
+            $conditions[] = 'p.warna = ?';
             $params[] = trim((string)$_GET['warna']);
         }
         if (isset($_GET['min_harga']) && is_numeric($_GET['min_harga'])) {
-            $conditions[] = 'harga >= ?';
+            $conditions[] = 'p.harga >= ?';
             $params[] = max(0, (int)$_GET['min_harga']);
         }
         if (isset($_GET['max_harga']) && is_numeric($_GET['max_harga'])) {
-            $conditions[] = 'harga <= ?';
+            $conditions[] = 'p.harga <= ?';
             $params[] = max(0, (int)$_GET['max_harga']);
         }
         if (!empty($_GET['search'])) {
             $keyword = '%' . trim((string)$_GET['search']) . '%';
-            $conditions[] = '(merk LIKE ? OR tipe LIKE ? OR warna LIKE ?)';
+            $conditions[] = '(p.merk LIKE ? OR p.tipe LIKE ? OR p.warna LIKE ? OR c.nama LIKE ?)';
+            $params[] = $keyword;
             $params[] = $keyword;
             $params[] = $keyword;
             $params[] = $keyword;
         }
 
-        $sql = 'SELECT id, merk, warna, tipe, harga, spesifikasi, stok, gambar, created_at, updated_at FROM products';
+        $sql = 'SELECT p.id, p.category_id, c.nama AS category_name, c.slug AS category_slug,
+                       p.merk, p.warna, p.tipe, p.harga, p.spesifikasi, p.stok, p.gambar,
+                       p.created_at, p.updated_at
+                FROM products p
+                LEFT JOIN categories c ON c.id = p.category_id';
         if (!empty($conditions)) {
             $sql .= ' WHERE ' . implode(' AND ', $conditions);
         }
-        $sql .= ' ORDER BY id ASC';
+        $sql .= ' ORDER BY p.id ASC';
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute($params);
@@ -75,6 +96,8 @@ class ProductController
         $gambar = trim((string)($input['gambar'] ?? ''));
 
         $errors = $this->validateProductFields($merk, $tipe, $warna, $hargaRaw, $stokRaw, $gambar);
+        $categoryId = $this->parseAndValidateCategoryId($input['category_id'] ?? null, $errors);
+
         if (!empty($errors)) {
             errorResponse('Validasi produk gagal.', 422, $errors);
         }
@@ -85,10 +108,11 @@ class ProductController
             : null;
 
         $stmt = $this->db->prepare(
-            'INSERT INTO products (merk, warna, tipe, harga, spesifikasi, stok, gambar)
-             VALUES (?, ?, ?, ?, ?, ?, ?)'
+            'INSERT INTO products (category_id, merk, warna, tipe, harga, spesifikasi, stok, gambar)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
         );
         $stmt->execute([
+            $categoryId,
             $merk,
             $warna,
             $tipe,
@@ -124,6 +148,10 @@ class ProductController
             : (string)($existing['gambar'] ?? '');
 
         $errors = $this->validateProductFields($merk, $tipe, $warna, $hargaRaw, $stokRaw, $gambar);
+        $categoryId = array_key_exists('category_id', $input)
+            ? $this->parseAndValidateCategoryId($input['category_id'], $errors)
+            : ($existing['category_id'] !== null ? (int)$existing['category_id'] : null);
+
         if (!empty($errors)) {
             errorResponse('Validasi produk gagal.', 422, $errors);
         }
@@ -136,10 +164,11 @@ class ProductController
 
         $stmt = $this->db->prepare(
             'UPDATE products
-             SET merk = ?, warna = ?, tipe = ?, harga = ?, spesifikasi = ?, stok = ?, gambar = ?
+             SET category_id = ?, merk = ?, warna = ?, tipe = ?, harga = ?, spesifikasi = ?, stok = ?, gambar = ?
              WHERE id = ?'
         );
         $stmt->execute([
+            $categoryId,
             $merk,
             $warna,
             $tipe,
@@ -170,13 +199,39 @@ class ProductController
     private function findById(int $id): ?array
     {
         $stmt = $this->db->prepare(
-            'SELECT id, merk, warna, tipe, harga, spesifikasi, stok, gambar, created_at, updated_at
-             FROM products WHERE id = ? LIMIT 1'
+            'SELECT p.id, p.category_id, c.nama AS category_name, c.slug AS category_slug,
+                    p.merk, p.warna, p.tipe, p.harga, p.spesifikasi, p.stok, p.gambar,
+                    p.created_at, p.updated_at
+             FROM products p
+             LEFT JOIN categories c ON c.id = p.category_id
+             WHERE p.id = ? LIMIT 1'
         );
         $stmt->execute([$id]);
         $row = $stmt->fetch();
 
         return $row ?: null;
+    }
+
+    private function parseAndValidateCategoryId(mixed $raw, array &$errors): ?int
+    {
+        if ($raw === null || $raw === '' || $raw === 0 || $raw === '0') {
+            return null;
+        }
+
+        if (!ctype_digit((string)$raw) || (int)$raw <= 0) {
+            $errors['category_id'] = 'Kategori tidak valid.';
+            return null;
+        }
+
+        $categoryId = (int)$raw;
+        $stmt = $this->db->prepare('SELECT id FROM categories WHERE id = ? LIMIT 1');
+        $stmt->execute([$categoryId]);
+        if (!$stmt->fetch()) {
+            $errors['category_id'] = 'Kategori yang dipilih tidak ditemukan.';
+            return null;
+        }
+
+        return $categoryId;
     }
 
     private function validateProductFields(
@@ -231,6 +286,23 @@ class ProductController
         return [];
     }
 
+    private function normalizeStringList(mixed $value): array
+    {
+        if (!is_array($value)) {
+            return [];
+        }
+
+        $result = [];
+        foreach ($value as $item) {
+            $clean = trim((string)$item);
+            if ($clean !== '' && !in_array($clean, $result, true)) {
+                $result[] = $clean;
+            }
+        }
+
+        return $result;
+    }
+
     private function extractSpecification(array $input, array $base): array
     {
         $spec = $base;
@@ -244,17 +316,45 @@ class ProductController
                 if (is_array($decoded)) {
                     $spec = $decoded;
                 }
+            } elseif ($incoming === null || $incoming === '') {
+                $spec = [];
             }
         }
 
-        if (array_key_exists('desc', $input)) {
-            $spec['desc'] = trim((string)$input['desc']);
+        foreach (self::TEXT_SPEC_KEYS as $key) {
+            if (array_key_exists($key, $input)) {
+                $val = trim((string)$input[$key]);
+                if ($val === '') {
+                    unset($spec[$key]);
+                } else {
+                    $spec[$key] = $val;
+                }
+            } elseif (array_key_exists($key, $spec)) {
+                $val = trim((string)$spec[$key]);
+                if ($val === '') {
+                    unset($spec[$key]);
+                } else {
+                    $spec[$key] = $val;
+                }
+            }
         }
-        if (array_key_exists('storage', $input) && is_array($input['storage'])) {
-            $spec['storage'] = array_values(array_filter(array_map('strval', $input['storage'])));
-        }
-        if (array_key_exists('colors', $input) && is_array($input['colors'])) {
-            $spec['colors'] = array_values(array_filter(array_map('strval', $input['colors'])));
+
+        foreach (self::LIST_SPEC_KEYS as $key) {
+            if (array_key_exists($key, $input)) {
+                $list = $this->normalizeStringList($input[$key]);
+                if (empty($list)) {
+                    unset($spec[$key]);
+                } else {
+                    $spec[$key] = $list;
+                }
+            } elseif (array_key_exists($key, $spec)) {
+                $list = $this->normalizeStringList($spec[$key]);
+                if (empty($list)) {
+                    unset($spec[$key]);
+                } else {
+                    $spec[$key] = $list;
+                }
+            }
         }
 
         return $spec;
@@ -263,9 +363,15 @@ class ProductController
     private function formatProduct(array $row): array
     {
         $spec = $this->decodeSpec($row['spesifikasi'] ?? null);
+        $storage = $this->normalizeStringList($spec['storage'] ?? []);
+        $colors = $this->normalizeStringList($spec['colors'] ?? []);
+        $desc = isset($spec['desc']) ? trim((string)$spec['desc']) : '';
 
-        $formatted = [
+        return [
             'id' => (int)$row['id'],
+            'category_id' => $row['category_id'] !== null ? (int)$row['category_id'] : null,
+            'category_name' => (string)($row['category_name'] ?? ''),
+            'category_slug' => (string)($row['category_slug'] ?? ''),
             'merk' => (string)$row['merk'],
             'warna' => (string)$row['warna'],
             'tipe' => (string)$row['tipe'],
@@ -273,19 +379,9 @@ class ProductController
             'stok' => (int)$row['stok'],
             'gambar' => (string)($row['gambar'] ?? ''),
             'spesifikasi' => $spec,
+            'desc' => $desc,
+            'storage' => $storage,
+            'colors' => $colors,
         ];
-
-        // Hanya sertakan desc/storage/colors di top-level jika ada isi agar fallback DetailProduk.jsx tetap rapi
-        if (!empty($spec['desc']) && is_string($spec['desc'])) {
-            $formatted['desc'] = $spec['desc'];
-        }
-        if (!empty($spec['storage']) && is_array($spec['storage'])) {
-            $formatted['storage'] = array_values($spec['storage']);
-        }
-        if (!empty($spec['colors']) && is_array($spec['colors'])) {
-            $formatted['colors'] = array_values($spec['colors']);
-        }
-
-        return $formatted;
     }
 }

@@ -243,10 +243,22 @@ export default function Home() {
                     </Link>
                     <Link
                       to="/beli-sekarang"
+                      state={{
+                        product: {
+                          id: item.id,
+                          merk: item.merk,
+                          tipe: item.tipe,
+                          warna: item.warna,
+                          storage: item.storage?.[0] || '256GB',
+                          harga: Number(item.harga || 0),
+                          qty: 1,
+                        },
+                      }}
                       className="flex-1 text-center px-3 py-2 rounded-xl bg-light-primary text-white text-xs font-semibold hover:bg-light-primary-hover transition"
                     >
                       Beli
                     </Link>
+
                   </div>
                 </div>
               ))}

@@ -7,6 +7,7 @@ require_once __DIR__ . '/../helpers/response.php';
 require_once __DIR__ . '/../helpers/auth.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../controllers/AuthController.php';
+require_once __DIR__ . '/../controllers/CategoryController.php';
 require_once __DIR__ . '/../controllers/ProductController.php';
 require_once __DIR__ . '/../controllers/TransactionController.php';
 
@@ -41,7 +42,7 @@ $path = '/' . trim($rawPath, '/');
 try {
     // Info & health check
     if ($method === 'GET' && $path === '/') {
-        successResponse(['service' => 'TCPhone API', 'version' => '1.0'], 'API aktif.');
+        successResponse(['service' => 'TCPhone API', 'version' => '1.1'], 'API aktif.');
     }
 
     if ($method === 'GET' && $path === '/health') {
@@ -63,7 +64,24 @@ try {
         (new AuthController($db))->me();
     }
 
-    // Products (sesuai endpoint_api.md)
+    // Categories
+    if ($method === 'GET' && ($path === '/categories' || $path === '/admin/categories')) {
+        (new CategoryController($db))->index();
+    }
+    if ($method === 'GET' && preg_match('#^/categories/(\d+)$#', $path, $matches)) {
+        (new CategoryController($db))->show((int)$matches[1]);
+    }
+    if ($method === 'POST' && $path === '/admin/category') {
+        (new CategoryController($db))->store();
+    }
+    if (($method === 'PUT' || $method === 'PATCH') && preg_match('#^/admin/category/(\d+)$#', $path, $matches)) {
+        (new CategoryController($db))->update((int)$matches[1]);
+    }
+    if ($method === 'DELETE' && preg_match('#^/admin/category/(\d+)$#', $path, $matches)) {
+        (new CategoryController($db))->destroy((int)$matches[1]);
+    }
+
+    // Products
     if ($method === 'GET' && $path === '/admin/products') {
         (new ProductController($db))->index();
     }
@@ -90,11 +108,9 @@ try {
     if ($method === 'GET' && preg_match('#^/transactions/(\d+)$#', $path, $matches)) {
         (new TransactionController($db))->show((int)$matches[1]);
     }
-        if ($method === 'POST' && preg_match('#^/transactions/(\d+)/pay$#', $path, $matches)) {
+    if ($method === 'POST' && preg_match('#^/transactions/(\d+)/pay$#', $path, $matches)) {
         (new TransactionController($db))->pay((int)$matches[1]);
     }
-
-
     if ($method === 'GET' && $path === '/admin/transactions') {
         (new TransactionController($db))->index(true);
     }

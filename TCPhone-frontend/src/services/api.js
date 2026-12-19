@@ -1,6 +1,17 @@
 // Konfigurasi base URL Backend PHP (isi VITE_API_URL dengan URL Railway tanpa garis miring akhir)
 const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/+$/, '');
 
+function buildQuery(params = {}) {
+  const qs = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '' && value !== 'ALL') {
+      qs.set(key, String(value));
+    }
+  });
+  const str = qs.toString();
+  return str ? `?${str}` : '';
+}
+
 async function request(endpoint, options = {}) {
   const path = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
   const url = `${API_BASE_URL}${path}`;
@@ -30,8 +41,18 @@ async function request(endpoint, options = {}) {
 }
 
 export const api = {
+  // Categories
+  getCategories: () => request('/categories'),
+  getCategoryById: (id) => request(`/categories/${id}`),
+  createCategory: (payload) =>
+    request('/admin/category', { method: 'POST', body: JSON.stringify(payload) }),
+  updateCategory: (id, payload) =>
+    request(`/admin/category/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
+  deleteCategory: (id) =>
+    request(`/admin/category/${id}`, { method: 'DELETE' }),
+
   // Products
-  getProducts: () => request('/admin/products'),
+  getProducts: (params) => request(`/admin/products${buildQuery(params)}`),
   getProductById: (id) => request(`/admin/products/${id}`),
   createProduct: (payload) =>
     request('/admin/product', { method: 'POST', body: JSON.stringify(payload) }),

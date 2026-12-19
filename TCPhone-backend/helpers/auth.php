@@ -20,11 +20,15 @@ function getJwtSecret(): string
     static $secret = null;
     if ($secret === null) {
         $cfg = require __DIR__ . '/../config/config.php';
-        $secret = (string)($cfg['jwt_secret'] ?? 'ganti-secret-lokal-kamu');
+        if (empty($cfg['jwt_secret'])) {
+            throw new RuntimeException('JWT_SECRET belum dikonfigurasi.');
+        }
+        $secret = (string)$cfg['jwt_secret'];
     }
 
     return $secret;
 }
+
 
 function generateJwt(array $claims, int $ttlSeconds = 604800): string
 {

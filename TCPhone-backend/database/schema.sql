@@ -13,8 +13,18 @@ CREATE TABLE IF NOT EXISTS users (
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS categories (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nama VARCHAR(60) NOT NULL UNIQUE,
+    slug VARCHAR(80) NOT NULL UNIQUE,
+    deskripsi VARCHAR(255) NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS products (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    category_id INT UNSIGNED NULL,
     merk VARCHAR(60) NOT NULL,
     warna VARCHAR(50) NOT NULL,
     tipe VARCHAR(120) NOT NULL,
@@ -24,6 +34,10 @@ CREATE TABLE IF NOT EXISTS products (
     gambar VARCHAR(255) NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT fk_products_category
+        FOREIGN KEY (category_id) REFERENCES categories(id)
+        ON DELETE SET NULL ON UPDATE CASCADE,
+    INDEX idx_products_category (category_id),
     INDEX idx_products_merk (merk),
     INDEX idx_products_warna (warna),
     INDEX idx_products_harga (harga)
@@ -39,7 +53,7 @@ CREATE TABLE IF NOT EXISTS transactions (
     metode_pembayaran VARCHAR(80) NOT NULL DEFAULT 'Transfer Bank (Virtual Account)',
     ongkir BIGINT UNSIGNED NOT NULL DEFAULT 0,
     total_harga BIGINT UNSIGNED NOT NULL DEFAULT 0,
-    status ENUM('pending', 'paid', 'Diproses', 'Dikirim', 'Selesai', 'Dibatalkan') NOT NULL DEFAULT 'Diproses',
+    status ENUM('pending', 'paid', 'Diproses', 'Dikirim', 'Selesai', 'Dibatalkan') NOT NULL DEFAULT 'pending',
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT fk_transactions_user
