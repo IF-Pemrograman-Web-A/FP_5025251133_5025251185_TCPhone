@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS transactions (
     metode_pembayaran VARCHAR(80) NOT NULL DEFAULT 'Transfer Bank (Virtual Account)',
     ongkir BIGINT UNSIGNED NOT NULL DEFAULT 0,
     total_harga BIGINT UNSIGNED NOT NULL DEFAULT 0,
-    status ENUM('Diproses', 'Dikirim', 'Selesai', 'Dibatalkan') NOT NULL DEFAULT 'Diproses',
+    status ENUM('pending', 'paid', 'Diproses', 'Dikirim', 'Selesai', 'Dibatalkan') NOT NULL DEFAULT 'Diproses',
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT fk_transactions_user

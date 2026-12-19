@@ -90,6 +90,11 @@ try {
     if ($method === 'GET' && preg_match('#^/transactions/(\d+)$#', $path, $matches)) {
         (new TransactionController($db))->show((int)$matches[1]);
     }
+        if ($method === 'POST' && preg_match('#^/transactions/(\d+)/pay$#', $path, $matches)) {
+        (new TransactionController($db))->pay((int)$matches[1]);
+    }
+
+
     if ($method === 'GET' && $path === '/admin/transactions') {
         (new TransactionController($db))->index(true);
     }

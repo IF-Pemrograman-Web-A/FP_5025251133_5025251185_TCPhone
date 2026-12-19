@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../services/api';
 
 const BRANDS = ['ALL', 'Samsung', 'Apple', 'Xiaomi', 'Oppo', 'Vivo', 'Infinix'];
@@ -74,6 +74,9 @@ export default function Home() {
   const [maxPrice, setMaxPrice] = useState('');
   const [loading, setLoading] = useState(true);
   const [isOffline, setIsOffline] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const searchKeyword = (searchParams.get('search') || '').trim().toLowerCase();
+
 
   useEffect(() => {
     api
@@ -90,12 +93,16 @@ export default function Home() {
   }, []);
 
   const filtered = products.filter((p) => {
-    if (brand !== 'ALL' && p.merk !== brand) return false;
-    if (color !== 'ALL' && p.warna !== color) return false;
-    const price = Number(p.harga || 0);
-    if (minPrice && price < Number(minPrice)) return false;
-    if (maxPrice && price > Number(maxPrice)) return false;
-    return true;
+  if (brand !== 'ALL' && p.merk !== brand) return false;
+  if (color !== 'ALL' && p.warna !== color) return false;
+  const price = Number(p.harga || 0);
+  if (minPrice && price < Number(minPrice)) return false;
+  if (maxPrice && price > Number(maxPrice)) return false;
+  if (searchKeyword) {
+    const haystack = `${p.merk || ''} ${p.tipe || ''} ${p.warna || ''}`.toLowerCase();
+    if (!haystack.includes(searchKeyword)) return false;
+  }
+  return true; 
   });
 
   const resetFilter = () => {
@@ -103,7 +110,9 @@ export default function Home() {
     setColor('ALL');
     setMinPrice('');
     setMaxPrice('');
+    setSearchParams({});
   };
+
 
   return (
     <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">

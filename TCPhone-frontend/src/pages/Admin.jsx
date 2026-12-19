@@ -41,10 +41,7 @@ const INITIAL_PRODUCTS = [
   },
 ];
 
-const INITIAL_ORDERS = [
-  { id: 'INV-2026-001', pelanggan: 'Irsyad', produk: 'Samsung Galaxy S24 Ultra', total: 19999000, status: 'Diproses' },
-  { id: 'INV-2026-002', pelanggan: 'Garda', produk: 'Apple iPhone 15 Pro', total: 20999000, status: 'Dikirim' },
-];
+const ORDER_STATUSES = ['pending', 'paid', 'Diproses', 'Dikirim', 'Selesai', 'Dibatalkan'];
 
 const EMPTY_FORM = {
   merk: '',
@@ -88,7 +85,8 @@ export default function Admin() {
 
   const [tab, setTab] = useState('products');
   const [products, setProducts] = useState([]);
-  const [orders] = useState(INITIAL_ORDERS);
+  const [orders, setOrders] = useState([]);
+  const [updatingOrderId, setUpdatingOrderId] = useState(null);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [isOffline, setIsOffline] = useState(false);
@@ -121,13 +119,29 @@ export default function Admin() {
     }
   }, []);
 
+  const loadOrders = useCallback(async () => {
+    try {
+      const res = await api.getAdminTransactions();
+      const list = Array.isArray(res) ? res : res.data || [];
+      setOrders(list);
+    } catch (err) {
+      setActionNotice({
+        type: 'error',
+        text: `Gagal memuat pesanan (${err.message || 'server tidak merespons'}).`,
+      });
+    }
+  }, []);
+
   useEffect(() => {
     if (!isAdmin) return;
     loadProducts();
-  }, [isAdmin, loadProducts]);
+    loadOrders();
+  }, [isAdmin, loadProducts, loadOrders]);
 
   const lowStockCount = products.filter((p) => Number(p.stok) <= 5).length;
-  const totalRevenue = orders.reduce((s, o) => s + o.total, 0);
+  const totalRevenue = orders
+    .filter((o) => !['pending', 'Dibatalkan'].includes(o.status))
+    .reduce((s, o) => s + Number(o.total_harga || 0), 0);
 
   const keyword = search.toLowerCase();
   const filteredProducts = products.filter(
@@ -239,6 +253,26 @@ export default function Admin() {
     }
   };
 
+  const handleStatusChange = async (orderId, newStatus) => {
+    setActionNotice(null);
+    setUpdatingOrderId(orderId);
+    try {
+      await api.updateTransactionStatus(orderId, newStatus);
+      setOrders((prev) =>
+        prev.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o))
+      );
+      loadProducts();
+      setActionNotice({ type: 'success', text: `Status pesanan berhasil diubah ke "${newStatus}".` });
+    } catch (err) {
+      setActionNotice({
+        type: 'error',
+        text: `Gagal mengubah status pesanan (${err.message || 'server tidak merespons'}).`,
+      });
+    } finally {
+      setUpdatingOrderId(null);
+    }
+  };
+
   if (!isAdmin) {
     return (
       <main className="flex-1 max-w-md w-full mx-auto px-4 py-16 text-center">
@@ -282,7 +316,7 @@ export default function Admin() {
         </div>
       )}
 
-      {/* NOTIFIKASI AKSI (TAMBAH / EDIT / HAPUS) */}
+      {/* NOTIFIKASI AKSI (TAMBAH / EDIT / HAPUS / STATUS) */}
       {actionNotice && (
         <div
           className={`rounded-2xl border px-4 py-3 flex items-center justify-between gap-3 text-xs sm:text-sm font-semibold ${
@@ -363,7 +397,7 @@ export default function Admin() {
         </button>
       </div>
 
-      {/* PANEL 1: TABEL KELOLA PRODUK */}
+      {/* PANEL 1: TABEL KELOLA PRODUK | PANEL 2: PESANAN PELANGGAN */}
       {tab === 'products' ? (
         <section className="bg-white rounded-2xl border border-light-border overflow-hidden">
           <div className="p-5 border-b border-light-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -464,27 +498,45 @@ export default function Admin() {
       ) : (
         <section className="bg-white rounded-2xl border border-light-border p-6 space-y-3">
           <h2 className="text-lg font-extrabold text-slate-900 mb-3">Pesanan Pelanggan</h2>
-          {orders.map((o) => (
-            <div
-              key={o.id}
-              className="p-4 rounded-xl border border-light-border flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-            >
-              <div>
-                <span className="font-mono text-xs font-bold text-slate-500">{o.id}</span>
-                <p className="font-bold text-slate-900">
-                  {o.pelanggan} &mdash; {o.produk}
-                </p>
+          {orders.length === 0 ? (
+            <p className="text-sm text-slate-500">Belum ada pesanan masuk.</p>
+          ) : (
+            orders.map((o) => (
+              <div
+                key={o.id}
+                className="p-4 rounded-xl border border-light-border flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div>
+                  <span className="font-mono text-xs font-bold text-slate-500">
+                    {o.invoice_code}
+                  </span>
+                  <p className="font-bold text-slate-900">
+                    {o.pelanggan} &mdash; {(o.items || []).map((i) => `${i.product_name} x${i.qty}`).join(', ')}
+                  </p>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {o.created_at} &bull; {o.metode_pembayaran}
+                  </p>
+                </div>
+                <div className="flex items-center gap-3 shrink-0">
+                  <span className="font-mono text-sm font-bold text-slate-900">
+                    Rp {Number(o.total_harga || 0).toLocaleString('id-ID')}
+                  </span>
+                  <select
+                    value={o.status}
+                    disabled={updatingOrderId === o.id}
+                    onChange={(e) => handleStatusChange(o.id, e.target.value)}
+                    className="px-3 py-1.5 rounded-lg border border-light-border bg-white text-xs font-semibold text-slate-800 outline-none focus:border-light-primary disabled:opacity-50"
+                  >
+                    {ORDER_STATUSES.map((st) => (
+                      <option key={st} value={st}>
+                        {st}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
-              <div className="flex items-center gap-3">
-                <span className="font-mono text-sm font-bold">
-                  Rp {o.total.toLocaleString('id-ID')}
-                </span>
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-light-primary">
-                  {o.status}
-                </span>
-              </div>
-            </div>
-          ))}
+            ))
+          )}
         </section>
       )}
 

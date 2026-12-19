@@ -1,8 +1,40 @@
-import { Link, useLocation } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
 export default function Navbar() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const [query, setQuery] = useState(searchParams.get('search') || '');
   const user = JSON.parse(localStorage.getItem('tcphone_user') || 'null');
+
+  useEffect(() => {
+    setQuery(searchParams.get('search') || '');
+  }, [searchParams]);
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    const trimmed = query.trim();
+    if (trimmed) {
+      navigate(`/?search=${encodeURIComponent(trimmed)}`);
+    } else {
+      navigate('/');
+    }
+  };
+
+  const handleSearchChange = (e) => {
+    const val = e.target.value;
+    setQuery(val);
+    if (pathname === '/') {
+      const next = new URLSearchParams(searchParams);
+      if (val.trim()) {
+        next.set('search', val);
+      } else {
+        next.delete('search');
+      }
+      navigate({ pathname: '/', search: next.toString() }, { replace: true });
+    }
+  };
 
   const pills = [
     { to: '/', label: 'Katalog' },
@@ -28,17 +60,40 @@ export default function Navbar() {
           </Link>
 
           <form
-            onSubmit={(e) => e.preventDefault()}
+            onSubmit={handleSearchSubmit}
             className="hidden md:flex flex-1 max-w-lg relative"
           >
-            <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">
-              search
-            </span>
+            <button
+              type="submit"
+              aria-label="Cari produk"
+              className="absolute left-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-slate-400 hover:text-light-primary transition"
+            >
+              <span className="material-symbols-outlined text-[18px] block">
+                search
+              </span>
+            </button>
             <input
               type="text"
+              value={query}
+              onChange={handleSearchChange}
               placeholder="Cari merek atau tipe handphone..."
-              className="w-full pl-11 pr-4 py-2.5 text-sm bg-slate-100/90 border border-transparent focus:border-light-primary focus:bg-white rounded-full outline-none transition"
+              className="w-full pl-11 pr-9 py-2.5 text-sm bg-slate-100/90 border border-transparent focus:border-light-primary focus:bg-white rounded-full outline-none transition"
             />
+            {query && (
+              <button
+                type="button"
+                aria-label="Hapus pencarian"
+                onClick={() => {
+                  setQuery('');
+                  if (pathname === '/') navigate('/', { replace: true });
+                }}
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-slate-400 hover:text-slate-700 transition"
+              >
+                <span className="material-symbols-outlined text-[16px] block">
+                  close
+                </span>
+              </button>
+            )}
           </form>
 
           <div className="shrink-0 flex items-center gap-2.5">

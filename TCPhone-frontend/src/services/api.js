@@ -57,6 +57,8 @@ export const api = {
   getTransactionById: (id) => request(`/transactions/${id}`),
   createTransaction: (payload) =>
     request('/transactions', { method: 'POST', body: JSON.stringify(payload) }),
+  payTransaction: (id) =>
+    request(`/transactions/${id}/pay`, { method: 'POST' }),
   getAdminTransactions: (status) =>
     request(
       status && status !== 'ALL'
