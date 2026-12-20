@@ -106,3 +106,8 @@ FP_5025251133_5025251185_TCPhone/
 ├── PROJECT_CONTEXT.md              # Ringkasan konteks teknis proyek
 ├── endpoint_api.md                 # Catatan awal daftar endpoint
 └── list_tabel.md                   # Catatan awal daftar tabel
+```
+
+[History Chat AI](https://share.gemini.google/bclRytZBGmFl)
+
+
