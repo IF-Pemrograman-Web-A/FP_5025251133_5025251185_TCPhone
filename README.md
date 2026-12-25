@@ -301,7 +301,7 @@ Buka browser pada `http://localhost:5173`.
 
 ## Laporan & Video Demo
 
-- 📄 **Laporan PDF (Bagian Frontend):** [[`docs/Laporan_Frontend_5025251185_Muhammad_Irsyad_Prihasto.pdf](https://drive.google.com/file/d/1nVGvYL6RRgBIJiUTlqI69kNN1YbY93GH/view?usp=sharing)`](docs/Laporan_Frontend_5025251185_Muhammad_Irsyad_Prihasto.pdf)
+- 📄 **Laporan PDF (Bagian Frontend):** https://drive.google.com/file/d/1nVGvYL6RRgBIJiUTlqI69kNN1YbY93GH/view?usp=sharing
 - 📄 **Laporan PDF (Bagian Backend):** [`docs/Laporan_Backend_5025251133_Garda_Putra_Brahmantya.pdf`](docs/Laporan_Backend_5025251133_Garda_Putra_Brahmantya.pdf)
 - 🎥 **Video Demo (≤ 5 menit):** [link video](https://drive.google.com/file/d/1PaLM_CIPZsrRKTud-FIdYDflRIRsBSBU/view?usp=sharing)
 
